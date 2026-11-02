@@ -2,9 +2,11 @@
 
 **Independent project · Haoqi Luo · R / SEC EDGAR / panel regression**
 
-**Status:** published repository at [hql7-luo/ai-hype-vs-performance](https://github.com/hql7-luo/ai-hype-vs-performance). The Shiny application runs locally; a hosted Shiny deployment is not claimed.
-
 Do companies that mention AI more in their annual reports later grow faster or outperform the market? Did that association change after ChatGPT's November 2022 release?
+
+**In short:** Companies that mention AI more in their annual reports grew revenue a little faster the next year, about 1.0 percentage point more growth for each extra mention per 10,000 words. The link to stock returns is weaker and not stable: it goes away when each company is compared only with itself. Neither link clearly changed after ChatGPT came out, and these are correlations, not proof that talking about AI causes better results.
+
+**中文摘要：** 这个项目用 R 分析了 498 家标普 500 成分公司的 3,910 份 10-K 年报，看年报里提到 AI 越多的公司，之后营收增长和股价表现是否更好。结果是：AI 提得越多，下一财年营收增速略高，每万词多提一次约高 1.0 个百分点；和股价超额收益的关系不稳定，只拿公司和它自己比较时就消失了。ChatGPT 发布前后，这两个关系都没有明显变化。这些都是相关性，不能说明多谈 AI 会带来更好的业绩。
 
 ## Current results
 

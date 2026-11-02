@@ -202,13 +202,41 @@ verification_sentence <- function(study) {
   paste(pieces, collapse = " ")
 }
 
+# Give a plain-language answer and a Chinese summary at the top of the README.
+# The wording only fits one result pattern, so it is checked against the saved estimates first.
+plain_summary <- function(study) {
+  pick <- function(outcome, model) study$regression_coefficients %>%
+    filter(.data$outcome == .env$outcome, .data$model == .env$model, term == "ai_intensity")
+  revenue <- pick("next_revenue_growth", "baseline")
+  returns <- pick("excess_return_12m", "baseline")
+  returns_firm <- pick("excess_return_12m", "firm_fe")
+  changes <- study$effect_slopes %>% filter(model == "interaction", period == "change")
+  if (nrow(revenue) != 1 || nrow(returns) != 1 || nrow(returns_firm) != 1 || nrow(changes) != 2) return(NULL)
+  revenue_positive <- revenue$conf_low > 0
+  returns_unstable <- returns$conf_low > 0 && returns_firm$conf_low <= 0 && returns_firm$conf_high >= 0
+  no_change <- all(changes$conf_low <= 0 & changes$conf_high >= 0)
+  if (!(revenue_positive && returns_unstable && no_change)) return(NULL)
+  revenue_pp <- format_number(100 * revenue$estimate, 1)
+  english <- paste0("**In short:** Companies that mention AI more in their annual reports grew revenue a little faster the next year, about ",
+    revenue_pp, " percentage point more growth for each extra mention per 10,000 words. ",
+    "The link to stock returns is weaker and not stable: it goes away when each company is compared only with itself. ",
+    "Neither link clearly changed after ChatGPT came out, and these are correlations, not proof that talking about AI causes better results.")
+  chinese <- paste0("**中文摘要：** 这个项目用 R 分析了 ", format_count(study$summary$n_firms), " 家标普 500 成分公司的 ",
+    format_count(study$summary$n_filings), " 份 10-K 年报，看年报里提到 AI 越多的公司，之后营收增长和股价表现是否更好。",
+    "结果是：AI 提得越多，下一财年营收增速略高，每万词多提一次约高 ", revenue_pp, " 个百分点；",
+    "和股价超额收益的关系不稳定，只拿公司和它自己比较时就消失了。",
+    "ChatGPT 发布前后，这两个关系都没有明显变化。这些都是相关性，不能说明多谈 AI 会带来更好的业绩。")
+  c(english, "", chinese, "")
+}
+
 # Generate the English README and reusable bilingual portfolio copy from one source of results.
 write_project_summaries <- function(study = read_study_outputs()) {
   summary <- study$summary
   baseline <- study$regression_coefficients %>% filter(model == "baseline", term == "ai_intensity")
   readme <- c(
-    "# AI Talk vs. AI Results", "", "**Independent project · Haoqi Luo · R / SEC EDGAR / panel regression**", "", study$publication_note, "",
+    "# AI Talk vs. AI Results", "", "**Independent project · Haoqi Luo · R / SEC EDGAR / panel regression**", "",
     "Do companies that mention AI more in their annual reports later grow faster or outperform the market? Did that association change after ChatGPT's November 2022 release?", "",
+    plain_summary(study),
     "## Current results", "",
     paste0("As-of cutoff: **", study$as_of, "**; saved run mode: **", summary$sample_mode, "**. The analysis contains **", format_count(summary$n_filings),
            " 10-K filings from ", format_count(summary$n_firms), " issuers**, with fiscal years ",
