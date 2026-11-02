@@ -102,7 +102,7 @@ Optional pinned package versions are recorded in `renv.lock`. In R, install `ren
 
 Run and inspect the 20-company validation before expanding. Every successful source response is cached under `data/raw`; repeated runs reuse those files. SEC requests identify `Haoqi Luo haoqi.luo23@hoosac.org` and share a four-requests-per-second throttle, with up to five concurrent primary-document transfers; retries use the same throttle. The default evidence cutoff is 2026-10-26; set `ANALYSIS_AS_OF` deliberately for a new dated snapshot. Membership remains frozen until its cache is explicitly archived/refreshed; changing the cutoff alone does not refresh it. Keep the original raw cache when reproducing this snapshot.
 
-`Rscript scripts/write_summary.R` regenerates this README and `output/portfolio_blurbs.md` from saved results. The HTML report and Shiny application read the same processed panel and analysis tables. The raw cache is excluded from Git; preserve it locally to replay source extraction; analysis-only replay uses the included processed snapshot.
+`Rscript scripts/write_summary.R` regenerates this README from saved results. The HTML report and Shiny application read the same processed panel and analysis tables. The raw cache is excluded from Git; preserve it locally to replay source extraction; analysis-only replay uses the included processed snapshot.
 
 ## Project files
 
@@ -122,4 +122,6 @@ Run and inspect the 20-company validation before expanding. Every successful sou
 - [tidyquant index universe](https://business-science.github.io/tidyquant/reference/tq_index.html) and [price data](https://business-science.github.io/tidyquant/reference/tq_get.html)
 - [fixest estimation](https://lrberge.github.io/fixest/reference/feols.html)
 - [ChatGPT release announcement, November 30, 2022](https://openai.com/index/chatgpt/)
+
+Independent project by Haoqi Luo. I chose the question, checked the data and results, and decided the conclusions. AI coding tools helped with the implementation.
 

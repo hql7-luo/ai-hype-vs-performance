@@ -252,7 +252,7 @@ write_project_summaries <- function(study = read_study_outputs()) {
     "Replay runs the analysis, panel checks, and summary generator. The included CI workflow is configured for this offline-data replay; it does not recollect sources.", "",
     "Optional pinned package versions are recorded in `renv.lock`. In R, install `renv` if needed, run `renv::activate()` (restart if prompted), then `renv::restore()`. Activation is opt-in; the repository does not automatically activate renv.", "",
     "Run and inspect the 20-company validation before expanding. Every successful source response is cached under `data/raw`; repeated runs reuse those files. SEC requests identify `Haoqi Luo haoqi.luo23@hoosac.org` and share a four-requests-per-second throttle, with up to five concurrent primary-document transfers; retries use the same throttle. The default evidence cutoff is 2026-10-26; set `ANALYSIS_AS_OF` deliberately for a new dated snapshot. Membership remains frozen until its cache is explicitly archived/refreshed; changing the cutoff alone does not refresh it. Keep the original raw cache when reproducing this snapshot.", "",
-    "`Rscript scripts/write_summary.R` regenerates this README and `output/portfolio_blurbs.md` from saved results. The HTML report and Shiny application read the same processed panel and analysis tables. The raw cache is excluded from Git; preserve it locally to replay source extraction; analysis-only replay uses the included processed snapshot.", "",
+    "`Rscript scripts/write_summary.R` regenerates this README from saved results. The HTML report and Shiny application read the same processed panel and analysis tables. The raw cache is excluded from Git; preserve it locally to replay source extraction; analysis-only replay uses the included processed snapshot.", "",
     "## Project files", "",
     "- `R/01_get_companies.R` through `R/07_analysis.R`: data collection, text measurement, panel construction, and analysis.",
     "- `data/raw/`: cached source responses and download manifest; `data/processed/`: selected records and panel.",
@@ -267,48 +267,11 @@ write_project_summaries <- function(study = read_study_outputs()) {
     "- [Archived current S&P 500 constituent source](https://en.wikipedia.org/wiki/List_of_S%26P_500_companies)",
     "- [tidyquant index universe](https://business-science.github.io/tidyquant/reference/tq_index.html) and [price data](https://business-science.github.io/tidyquant/reference/tq_get.html)",
     "- [fixest estimation](https://lrberge.github.io/fixest/reference/feols.html)",
-    "- [ChatGPT release announcement, November 30, 2022](https://openai.com/index/chatgpt/)", ""
+    "- [ChatGPT release announcement, November 30, 2022](https://openai.com/index/chatgpt/)", "",
+    "Independent project by Haoqi Luo. I chose the question, checked the data and results, and decided the conclusions. AI coding tools helped with the implementation.", ""
   )
   writeLines(readme, "README.md", useBytes = TRUE)
-  revenue <- baseline %>% filter(outcome == "next_revenue_growth")
-  returns <- baseline %>% filter(outcome == "excess_return_12m")
-  return_firm <- study$regression_coefficients %>% filter(outcome == "excess_return_12m", model == "firm_fe", term == "ai_intensity")
-  return_winsor <- study$regression_coefficients %>% filter(outcome == "excess_return_12m", model == "winsorized", term == "ai_intensity")
-  model_en <- if (nrow(revenue) == 1 && nrow(returns) == 1) {
-    paste0("In the main industry/year model with size and prior-growth controls, one additional mention per 10,000 words is associated with ",
-      format_number(100 * revenue$estimate, 3), " percentage points of next-FY revenue growth and ",
-      format_number(100 * returns$estimate, 3), " percentage points of 12-month return above SPY.")
-  } else "The report records available regression estimates and any model failures without replacing missing results."
-  model_zh <- if (nrow(revenue) == 1 && nrow(returns) == 1) {
-    paste0("在控制行业、年份、营收规模和当期增速的主模型中，每万词增加一次 AI 提及，与下一财年营收增速变化 ",
-      format_number(100 * revenue$estimate, 3), " 个百分点、12 个月相对 SPY 收益变化 ",
-      format_number(100 * returns$estimate, 3), " 个百分点相关。")
-  } else "报告如实保留可估计的回归结果及无法估计的原因，不用虚构数据补齐缺失结果。"
-  sensitivity_en <- if (nrow(return_firm) == 1 && nrow(return_winsor) == 1) {
-    paste0("The return slope changes to ", format_number(100 * return_firm$estimate, 3),
-      " percentage points with firm effects (p", format_p(return_firm$p_value), ") and ",
-      format_number(100 * return_winsor$estimate, 3), " with winsorization (p", format_p(return_winsor$p_value),
-      "), so the report presents specification sensitivity alongside survivorship and measurement limits and treats all estimates as correlations.")
-  } else "The study treats its estimates as correlations and documents sensitivity, survivorship bias, and measurement limits."
-  sensitivity_zh <- if (nrow(return_firm) == 1 && nrow(return_winsor) == 1) {
-    paste0("收益斜率在加入公司固定效应后为 ", format_number(100 * return_firm$estimate, 3),
-      " 个百分点（p", format_p(return_firm$p_value), "），在缩尾处理后为 ",
-      format_number(100 * return_winsor$estimate, 3), " 个百分点（p", format_p(return_winsor$p_value),
-      "），因此报告明确呈现模型敏感性、幸存者偏差和测量局限，并将全部结果限定为相关性。")
-  } else "研究将结果限定为相关性，并明确记录模型敏感性、幸存者偏差和测量局限。"
-  blurbs <- c("# Portfolio project copy", "", "## English", "",
-    paste0("AI Talk vs. AI Results is an independent R data-science project linking ", format_count(summary$n_filings),
-           " real SEC 10-K filings from ", format_count(summary$n_firms), " current S&P 500 issuers to later revenue growth and stock returns. ",
-           "I built a cached EDGAR pipeline, a transparent AI dictionary, a Quarto report, and a Shiny explorer. ",
-           model_en, " ", sensitivity_en), "",
-    "## 中文", "",
-    paste0("AI Talk vs. AI Results 是一个独立完成的 R 语言数据科学项目，将 ", format_count(summary$n_firms),
-           " 家当前标普 500 成分公司的 ", format_count(summary$n_filings), " 份真实 SEC 10-K 年报，与后续营收增长和股价表现连接起来。",
-           "我搭建了可缓存的 EDGAR 数据流程、透明可修改的 AI 词典、Quarto 报告和 Shiny 交互应用。",
-           model_zh, sensitivity_zh), "")
-  dir.create("output", showWarnings = FALSE)
-  writeLines(blurbs, "output/portfolio_blurbs.md", useBytes = TRUE)
-  message("Updated README.md and output/portfolio_blurbs.md from saved results.")
+  message("Updated README.md from saved results.")
   invisible(study)
 }
 
