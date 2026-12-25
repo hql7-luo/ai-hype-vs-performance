@@ -6,7 +6,7 @@ config <- list(
   as_of = as.Date(Sys.getenv("ANALYSIS_AS_OF", "2026-10-26")),
   start_fy = 2018L,
   sample_size = if ("--full" %in% commandArgs(TRUE)) Inf else 20L,
-  user_agent = "Haoqi Luo haoqi.luo23@hoosac.org",
+  user_agent = "Haoqi Luo haoqiluo.hql@gmail.com",
   sec_pause = 0.22
 )
 for (folder in c("data/raw/submissions", "data/raw/filings", "data/raw/companyfacts",

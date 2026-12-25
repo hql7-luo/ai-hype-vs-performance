@@ -1,7 +1,7 @@
 Package: aihypevsperformance
 Title: AI Talk vs. AI Results
 Version: 1.0.0
-Authors@R: person("Haoqi", "Luo", role = c("aut", "cre"), email = "haoqi.luo23@hoosac.org")
+Authors@R: person("Haoqi", "Luo", role = c("aut", "cre"), email = "haoqiluo.hql@gmail.com")
 Description: Independent observational study of AI disclosure in SEC annual reports,
     subsequent revenue growth, and benchmark-relative stock returns.
 License: MIT
