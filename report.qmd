@@ -15,6 +15,11 @@ format:
     page-layout: article
     mainfont: "Arial, sans-serif"
     fontsize: 16px
+    include-in-header:
+      text: |
+        <style>
+        @media (max-width: 600px) { #data-coverage-and-recorded-problems td:nth-child(2) { overflow-wrap: anywhere; } }
+        </style>
 execute:
   echo: false
   warning: false
